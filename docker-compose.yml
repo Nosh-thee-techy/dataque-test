@@ -1,0 +1,11 @@
+services:
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      JWT_SECRET: local-dev-secret-change-me
+      JWT_ISS: farmer-coop
+      JWT_AUD: farmer-coop-app
+    volumes:
+      - ./db:/db:ro
