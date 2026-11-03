@@ -33,7 +33,32 @@ Officer (Kitisuru): **254700000001** / **Officer123!**
 Officer (Township): **254700000002** / **Officer123!**  
 Admin: **admin@coop.ke** / **Admin123!**
 
-Hosted project: **farmer-coop** (`https://ezrvhghhkblsddrgpawi.supabase.co`). Migrations `000` and `002`–`007` plus seed are already applied there (3 wards, 5 farmers, 10 inventory items, 2 officers). `001_auth_stub` is skipped on hosted Supabase because `auth.users` already exists.
+## Hosted
+
+- App: https://farmer-coop-web.fly.dev  
+- API: https://farmer-coop-api.fly.dev  
+- Database: Supabase project **farmer-coop** (`https://ezrvhghhkblsddrgpawi.supabase.co`, eu-west-1)
+
+`DATABASE_URL` and `JWT_SECRET` are Fly secrets (not in git). The web bundle is an Expo SPA (`web.output: "single"`) pointed at the live API.
+
+Redeploy:
+
+```bash
+cd api
+fly deploy --app farmer-coop-api --ha=false
+
+cd ../app
+# PowerShell:
+$env:EXPO_PUBLIC_API_URL="https://farmer-coop-api.fly.dev"
+$env:EXPO_PUBLIC_USE_MOCK="false"
+npx expo export --platform web
+Copy-Item -Recurse -Force dist ..\web\dist
+
+cd ../web
+fly deploy --app farmer-coop-web --ha=false
+```
+
+Migrations `000` and `002`–`007` plus seed are already applied there (3 wards, 5 farmers, 10 inventory items, 2 officers). `001_auth_stub` is skipped on hosted Supabase because `auth.users` already exists.
 
 To apply on another empty project:
 
