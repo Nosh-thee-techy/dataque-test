@@ -1,39 +1,84 @@
+import { forwardRef, useState, type ElementRef, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
 
-import { colors, font, radius, tapSize } from '../theme';
+import { bodyStyle, colors, font, radius, tapSize } from '../theme';
+
+export type FieldInputRef = ElementRef<typeof TextInput>;
 
 type Props = TextInputProps & {
   label: string;
   error?: string;
+  rightSlot?: ReactNode;
 };
 
-export function Field({ label, error, style, ...rest }: Props) {
+export const Field = forwardRef<FieldInputRef, Props>(function Field(
+  { label, error, style, onFocus, onBlur, rightSlot, ...rest },
+  ref,
+) {
+  const [focused, setFocused] = useState(false);
+
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        placeholderTextColor={colors.muted}
-        style={[styles.input, error ? styles.inputError : null, style]}
-        {...rest}
-      />
+      <View
+        style={[
+          styles.box,
+          focused && styles.boxFocused,
+          error ? styles.boxError : null,
+        ]}>
+        <TextInput
+          ref={ref}
+          placeholderTextColor={colors.muted}
+          {...rest}
+          style={[styles.input, rightSlot ? styles.inputWithSlot : null, style]}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
+        />
+        {rightSlot}
+      </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6 },
-  label: { fontSize: font.small, color: colors.muted, fontWeight: '600' },
-  input: {
+  wrap: { gap: 8 },
+  label: {
+    ...bodyStyle,
+    fontSize: 13,
+    color: colors.muted,
+    fontWeight: '600',
+    letterSpacing: 0.2,
+  },
+  box: {
     minHeight: tapSize,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    backgroundColor: colors.sunken,
+    borderRadius: radius.md,
+    paddingHorizontal: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  boxFocused: {
+    borderColor: colors.primary,
     backgroundColor: colors.card,
-    borderRadius: radius,
-    paddingHorizontal: 14,
-    fontSize: font.body,
+  },
+  boxError: { borderColor: colors.danger, backgroundColor: colors.card },
+  input: {
+    ...bodyStyle,
+    flex: 1,
+    minHeight: tapSize - 4,
+    paddingHorizontal: 12,
+    fontSize: 17,
     color: colors.text,
   },
-  inputError: { borderColor: colors.danger },
-  error: { color: colors.danger, fontSize: font.small },
+  inputWithSlot: { paddingRight: 4 },
+  error: { ...bodyStyle, color: colors.danger, fontSize: font.small },
 });

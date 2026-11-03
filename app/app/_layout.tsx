@@ -5,17 +5,18 @@ import { ActivityIndicator, View } from 'react-native';
 import 'react-native-reanimated';
 
 import { AppProviders, useSession } from '@/src/auth/SessionProvider';
+import { PhoneFrame } from '@/src/components/PhoneFrame';
 import { colors } from '@/src/theme';
 
-export {
-  ErrorBoundary,
-} from 'expo-router';
+export { ErrorBoundary } from 'expo-router';
 
 export default function RootLayout() {
   return (
     <AppProviders>
-      <StatusBar style="dark" />
-      <RootNavigator />
+      <StatusBar style="light" />
+      <PhoneFrame>
+        <RootNavigator />
+      </PhoneFrame>
     </AppProviders>
   );
 }
@@ -37,8 +38,8 @@ function RootNavigator() {
 
   if (status === 'loading') {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
-        <ActivityIndicator color={colors.primary} />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary }}>
+        <ActivityIndicator color={colors.onPrimary} />
       </View>
     );
   }

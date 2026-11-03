@@ -10,13 +10,17 @@ import {
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { getMe } from '@/src/api/farmers';
 import { listInventory } from '@/src/api/inventory';
 import { listProduceTypes } from '@/src/api/lookups';
 import type { InventoryItem, InventoryStatus } from '@/src/api/types';
+import { BrandLockup } from '@/src/components/BrandLockup';
 import { EmptyState } from '@/src/components/EmptyState';
 import { formatKes } from '@/src/lib/money';
-import { colors, font, radius, tapSize } from '@/src/theme';
+import { firstName, produceGlyph } from '@/src/lib/produce';
+import { bodyStyle, colors, fabShadow, font, headingStyle, radius, shadow, tapSize } from '@/src/theme';
 
 const PAGE_SIZE = 10;
 
@@ -25,6 +29,7 @@ export default function InventoryListScreen() {
   const [status, setStatus] = useState<InventoryStatus | ''>('');
   const [produceTypeId, setProduceTypeId] = useState('');
 
+  const me = useQuery({ queryKey: ['farmers', 'me'], queryFn: getMe });
   const produceTypes = useQuery({ queryKey: ['produce-types'], queryFn: listProduceTypes });
 
   const inventory = useInfiniteQuery({
@@ -45,9 +50,20 @@ export default function InventoryListScreen() {
     () => inventory.data?.pages.flatMap((page) => page.items) ?? [],
     [inventory.data],
   );
+  const total = inventory.data?.pages[0]?.total ?? 0;
+  const greeting = me.data ? `Habari, ${firstName(me.data.full_name)}` : 'Your harvest';
 
   return (
     <View style={styles.screen}>
+      <SafeAreaView edges={['top']} style={styles.header}>
+        <BrandLockup />
+        <Text style={styles.greeting}>{greeting}</Text>
+        <View style={styles.summary}>
+          <Text style={styles.summaryValue}>{total}</Text>
+          <Text style={styles.summaryLabel}>{total === 1 ? 'lot on record' : 'lots on record'}</Text>
+        </View>
+      </SafeAreaView>
+
       <View style={styles.filters}>
         <ChipRow
           options={[
@@ -116,8 +132,10 @@ export default function InventoryListScreen() {
 
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel="Add item"
         onPress={() => router.push('/inventory/new')}
         style={styles.fab}>
+        <Text style={styles.fabPlus}>+</Text>
         <Text style={styles.fabText}>Add item</Text>
       </Pressable>
     </View>
@@ -151,52 +169,103 @@ function ChipRow({
 }
 
 function InventoryRow({ item, onPress }: { item: InventoryItem; onPress: () => void }) {
+  const sold = item.status === 'sold';
   return (
-    <Pressable onPress={onPress} style={styles.card}>
-      <View style={styles.cardTop}>
-        <Text style={styles.produce}>{item.produce_type_name}</Text>
-        <Text style={[styles.badge, item.status === 'sold' ? styles.sold : styles.available]}>
-          {item.status}
-        </Text>
+    <Pressable onPress={onPress} style={[styles.card, sold && styles.cardSold]}>
+      <View style={styles.glyphWrap}>
+        <Text style={styles.glyph}>{produceGlyph(item.produce_type_name)}</Text>
       </View>
-      <Text style={styles.meta}>
-        {item.quantity} {item.unit} · Grade {item.grade} · {formatKes(item.asking_price_cents)}
-      </Text>
-      <Text style={styles.meta}>Harvest {item.expected_harvest_date}</Text>
+      <View style={styles.cardBody}>
+        <View style={styles.cardTop}>
+          <Text style={styles.produce}>{item.produce_type_name}</Text>
+          <View style={[styles.badge, sold ? styles.soldBadge : styles.availableBadge]}>
+            <Text style={[styles.badgeText, sold ? styles.soldText : styles.availableText]}>
+              {item.status}
+            </Text>
+          </View>
+        </View>
+        <Text style={styles.price}>{formatKes(item.asking_price_cents)}</Text>
+        <Text style={styles.meta}>
+          {item.quantity} {item.unit} · Grade {item.grade} · {item.plot_name}
+        </Text>
+        <Text style={styles.meta}>Harvest {item.expected_harvest_date}</Text>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
+  header: {
+    backgroundColor: colors.bg,
+    paddingHorizontal: 20,
+    paddingBottom: 8,
+    gap: 12,
+  },
+  greeting: { ...headingStyle, fontSize: 26, letterSpacing: -0.4 },
+  summary: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 8,
+  },
+  summaryValue: { ...headingStyle, color: colors.onPrimary, fontSize: 28 },
+  summaryLabel: { ...bodyStyle, color: '#C5E8D0', fontSize: font.body },
   filters: { paddingHorizontal: 16, paddingTop: 8, gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     backgroundColor: colors.chip,
-    borderRadius: 999,
-    paddingHorizontal: 12,
+    borderRadius: radius.full,
+    paddingHorizontal: 14,
     minHeight: 36,
     justifyContent: 'center',
   },
   chipOn: { backgroundColor: colors.primary },
-  chipText: { color: colors.text, fontSize: font.small, fontWeight: '600' },
-  chipTextOn: { color: '#fff' },
-  list: { padding: 16, paddingBottom: 96, gap: 10 },
+  chipText: { ...bodyStyle, color: colors.text, fontSize: font.small, fontWeight: '700' },
+  chipTextOn: { color: colors.onPrimary },
+  list: { padding: 16, paddingBottom: 108, gap: 12 },
   emptyList: { flexGrow: 1, padding: 16 },
   card: {
     backgroundColor: colors.card,
-    borderRadius: radius,
+    borderRadius: radius.lg,
     padding: 14,
-    gap: 4,
+    flexDirection: 'row',
+    gap: 12,
     borderWidth: 1,
     borderColor: colors.border,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.primary,
+    ...shadow,
   },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  produce: { fontSize: font.body, fontWeight: '700', color: colors.text },
-  meta: { color: colors.muted, fontSize: font.small },
-  badge: { fontSize: 12, fontWeight: '700', textTransform: 'capitalize' },
-  available: { color: colors.primary },
-  sold: { color: colors.sold },
+  cardSold: { borderLeftColor: colors.gold },
+  glyphWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glyph: { fontSize: 28 },
+  cardBody: { flex: 1, gap: 2 },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  produce: { ...headingStyle, fontSize: font.bodyLg, flex: 1 },
+  price: { ...headingStyle, fontSize: 20, color: colors.primary },
+  meta: { ...bodyStyle, color: colors.muted, fontSize: font.small },
+  badge: {
+    borderRadius: radius.full,
+    paddingHorizontal: 10,
+    minHeight: 24,
+    justifyContent: 'center',
+  },
+  availableBadge: { backgroundColor: colors.primarySoft },
+  soldBadge: { backgroundColor: colors.goldSoft },
+  badgeText: { fontSize: 11, fontWeight: '700', textTransform: 'capitalize' },
+  availableText: { color: colors.primary },
+  soldText: { color: colors.warning },
   fab: {
     position: 'absolute',
     right: 16,
@@ -204,8 +273,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     minHeight: tapSize,
     paddingHorizontal: 18,
-    borderRadius: 999,
-    justifyContent: 'center',
+    borderRadius: radius.full,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    ...fabShadow,
   },
-  fabText: { color: '#fff', fontWeight: '700', fontSize: font.body },
+  fabPlus: { color: colors.onPrimary, fontSize: 22, fontWeight: '700', marginTop: -2 },
+  fabText: { ...bodyStyle, color: colors.onPrimary, fontWeight: '700', fontSize: font.body },
 });

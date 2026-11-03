@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { register } from '@/src/api/auth';
 import { ApiError } from '@/src/api/errors';
@@ -11,7 +11,7 @@ import { Field } from '@/src/components/Field';
 import { PrimaryButton } from '@/src/components/PrimaryButton';
 import { Screen } from '@/src/components/Screen';
 import { SelectField } from '@/src/components/SelectField';
-import { colors, font } from '@/src/theme';
+import { bodyStyle, colors, font, headingStyle } from '@/src/theme';
 import { hasErrors, validateRegister, type FieldErrors, type RegisterFields } from '@/src/validation/register';
 
 const empty: RegisterFields = {
@@ -76,9 +76,11 @@ export default function RegisterScreen() {
 
   return (
     <Screen scroll>
-      <Text style={styles.title}>Join the cooperative</Text>
-      <Text style={styles.subtitle}>Register once, then record produce from your plots.</Text>
+      <Text style={styles.title}>Join the co-op</Text>
+      <Text style={styles.subtitle}>Register once. Then you can record what you grow.</Text>
       <ErrorBanner message={formError} />
+
+      <Text style={styles.section}>About you</Text>
       <Field
         label="Full name"
         value={fields.full_name}
@@ -100,6 +102,8 @@ export default function RegisterScreen() {
         onChangeText={(phone) => patch({ phone })}
         error={errors.phone}
       />
+
+      <Text style={styles.section}>Where you farm</Text>
       <SelectField
         label="County"
         value={fields.county_id}
@@ -123,6 +127,8 @@ export default function RegisterScreen() {
         disabled={!fields.sub_county_id}
         onChange={(ward_id) => patch({ ward_id })}
       />
+
+      <Text style={styles.section}>Sign-in details</Text>
       <Field
         label="Password"
         secureTextEntry
@@ -130,12 +136,21 @@ export default function RegisterScreen() {
         onChangeText={(password) => patch({ password })}
         error={errors.password}
       />
+      <View style={{ height: 4 }} />
       <PrimaryButton label="Create account" onPress={onSubmit} loading={submitting} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 24, fontWeight: '800', color: colors.text },
-  subtitle: { fontSize: font.body, color: colors.muted, marginBottom: 8 },
+  title: { ...headingStyle, fontSize: 32, letterSpacing: -0.6, lineHeight: 38 },
+  subtitle: { ...bodyStyle, fontSize: font.bodyLg, lineHeight: 26, color: colors.muted, marginBottom: 8 },
+  section: {
+    ...headingStyle,
+    fontSize: 15,
+    color: colors.primary,
+    marginTop: 8,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
 });

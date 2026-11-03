@@ -1,13 +1,14 @@
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/src/theme';
+import { bodyStyle, colors } from '@/src/theme';
 
-function TabIcon({ label, focused }: { label: string; focused: boolean }) {
+function TabIcon({ glyph, label, focused }: { glyph: string; label: string; focused: boolean }) {
   return (
-    <Text style={{ fontSize: 12, fontWeight: '700', color: focused ? colors.primary : colors.muted }}>
-      {label}
-    </Text>
+    <View style={styles.tab}>
+      <Text style={[styles.glyph, focused && styles.glyphOn]}>{glyph}</Text>
+      <Text style={[styles.label, focused && styles.labelOn]}>{label}</Text>
+    </View>
   );
 }
 
@@ -15,25 +16,39 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerTintColor: colors.primary,
+        headerShown: false,
+        tabBarShowLabel: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: colors.card },
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopColor: colors.border,
+          height: 68,
+          paddingTop: 6,
+        },
       }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Inventory',
-          tabBarIcon: ({ focused }) => <TabIcon label="Inv" focused={focused} />,
+          title: 'Harvest',
+          tabBarIcon: ({ focused }) => <TabIcon glyph="🌾" label="Harvest" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
-          tabBarIcon: ({ focused }) => <TabIcon label="Me" focused={focused} />,
+          title: 'Me',
+          tabBarIcon: ({ focused }) => <TabIcon glyph="👤" label="Me" focused={focused} />,
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  tab: { alignItems: 'center', gap: 2, minWidth: 72 },
+  glyph: { fontSize: 20, opacity: 0.55 },
+  glyphOn: { opacity: 1 },
+  label: { ...bodyStyle, fontSize: 12, fontWeight: '700', color: colors.muted },
+  labelOn: { color: colors.primary },
+});

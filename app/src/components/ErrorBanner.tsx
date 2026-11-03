@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, font, radius } from '../theme';
+import { bodyStyle, colors, font, radius } from '../theme';
 
 export function ErrorBanner({ message }: { message?: string | null }) {
   if (!message) return null;
@@ -13,9 +13,11 @@ export function ErrorBanner({ message }: { message?: string | null }) {
 
 const styles = StyleSheet.create({
   box: {
-    backgroundColor: '#FCE8E6',
-    borderRadius: radius,
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radius.sm,
     padding: 12,
+    borderWidth: 1,
+    borderColor: '#F0C4BE',
   },
-  text: { color: colors.danger, fontSize: font.body },
+  text: { ...bodyStyle, color: colors.danger, fontSize: font.body },
 });

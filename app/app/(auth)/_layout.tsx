@@ -11,8 +11,8 @@ export default function AuthLayout() {
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.bg },
       }}>
-      <Stack.Screen name="login" options={{ title: 'Sign in' }} />
-      <Stack.Screen name="register" options={{ title: 'Register' }} />
+      <Stack.Screen name="login" options={{ headerShown: false }} />
+      <Stack.Screen name="register" options={{ title: 'Join the co-op' }} />
     </Stack>
   );
 }

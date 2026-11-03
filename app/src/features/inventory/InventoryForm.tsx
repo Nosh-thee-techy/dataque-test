@@ -5,7 +5,8 @@ import { Field } from '../../components/Field';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { SelectField } from '../../components/SelectField';
 import { centsToKesInput } from '../../lib/money';
-import { colors, font } from '../../theme';
+import { produceGlyph } from '../../lib/produce';
+import { bodyStyle, colors, font, headingStyle, radius } from '../../theme';
 import type { InventoryFieldErrors, InventoryFields } from '../../validation/inventory';
 
 const UNITS: { id: Unit; name: string }[] = [
@@ -70,13 +71,25 @@ export function InventoryForm({
   onDelete,
 }: Props) {
   const readOnly = sold || submitting;
+  const selectedProduce = produceTypes.find((type) => type.id === values.produce_type_id);
 
   return (
     <View style={styles.form}>
       {sold ? (
-        <Text style={styles.soldNote}>This item is sold and cannot be edited.</Text>
+        <View style={styles.soldNote}>
+          <Text style={styles.soldTitle}>Sold — locked</Text>
+          <Text style={styles.soldBody}>This item is sold and cannot be edited.</Text>
+        </View>
       ) : null}
 
+      {selectedProduce ? (
+        <View style={styles.preview}>
+          <Text style={styles.previewGlyph}>{produceGlyph(selectedProduce.name)}</Text>
+          <Text style={styles.previewName}>{selectedProduce.name}</Text>
+        </View>
+      ) : null}
+
+      <Text style={styles.section}>Crop</Text>
       <SelectField
         label="Plot"
         value={values.plot_id}
@@ -117,6 +130,8 @@ export function InventoryForm({
         disabled={readOnly}
         onChange={(grade) => onChange({ grade })}
       />
+
+      <Text style={styles.section}>Market</Text>
       <Field
         label="Expected harvest date"
         placeholder="YYYY-MM-DD"
@@ -146,9 +161,30 @@ export function InventoryForm({
 
 const styles = StyleSheet.create({
   form: { gap: 12, paddingBottom: 32 },
-  soldNote: {
-    color: colors.warning,
-    fontSize: font.body,
-    fontWeight: '600',
+  section: {
+    ...headingStyle,
+    fontSize: 13,
+    color: colors.primary,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    marginTop: 4,
   },
+  soldNote: {
+    backgroundColor: colors.goldSoft,
+    borderRadius: radius.md,
+    padding: 14,
+    gap: 4,
+  },
+  soldTitle: { ...headingStyle, color: colors.warning, fontSize: font.body },
+  soldBody: { ...bodyStyle, color: colors.warning, fontSize: font.body },
+  preview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.md,
+    padding: 12,
+  },
+  previewGlyph: { fontSize: 28 },
+  previewName: { ...headingStyle, fontSize: 18 },
 });
