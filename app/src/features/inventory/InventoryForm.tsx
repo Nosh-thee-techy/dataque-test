@@ -4,9 +4,11 @@ import type { Grade, InventoryItem, Plot, ProduceType, Unit } from '../../api/ty
 import { Field } from '../../components/Field';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { SelectField } from '../../components/SelectField';
+import { todayIsoDate } from '../../layout/dates';
+import { useWideLayout } from '../../layout/useWideLayout';
 import { centsToKesInput } from '../../lib/money';
 import { produceGlyph } from '../../lib/produce';
-import { bodyStyle, colors, font, headingStyle, radius } from '../../theme';
+import { bodyStyle, colors, font, headingStyle, radius, shadow } from '../../theme';
 import type { InventoryFieldErrors, InventoryFields } from '../../validation/inventory';
 
 const UNITS: { id: Unit; name: string }[] = [
@@ -41,7 +43,7 @@ export function emptyInventoryFields(plotId = ''): InventoryFields {
     quantity: '',
     unit: 'kg',
     grade: 'A',
-    expected_harvest_date: '',
+    expected_harvest_date: todayIsoDate(),
     asking_price_kes: '',
   };
 }
@@ -70,11 +72,12 @@ export function InventoryForm({
   onSubmit,
   onDelete,
 }: Props) {
+  const wide = useWideLayout();
   const readOnly = sold || submitting;
   const selectedProduce = produceTypes.find((type) => type.id === values.produce_type_id);
 
   return (
-    <View style={styles.form}>
+    <View style={wide ? styles.formWide : styles.form}>
       {sold ? (
         <View style={styles.soldNote}>
           <Text style={styles.soldTitle}>Sold — locked</Text>
@@ -134,6 +137,7 @@ export function InventoryForm({
       <Text style={styles.section}>Market</Text>
       <Field
         label="Expected harvest date"
+        kind="date"
         placeholder="YYYY-MM-DD"
         value={values.expected_harvest_date}
         onChangeText={(expected_harvest_date) => onChange({ expected_harvest_date })}
@@ -161,10 +165,18 @@ export function InventoryForm({
 
 const styles = StyleSheet.create({
   form: { gap: 12, paddingBottom: 32 },
+  formWide: {
+    gap: 12,
+    paddingBottom: 32,
+    backgroundColor: colors.card,
+    borderRadius: radius.xl,
+    padding: 28,
+    ...shadow,
+  },
   section: {
     ...headingStyle,
     fontSize: 13,
-    color: colors.primary,
+    color: colors.accent,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
     marginTop: 4,

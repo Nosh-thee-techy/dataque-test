@@ -9,10 +9,11 @@ type Props = TextInputProps & {
   label: string;
   error?: string;
   rightSlot?: ReactNode;
+  kind?: 'text' | 'date';
 };
 
 export const Field = forwardRef<FieldInputRef, Props>(function Field(
-  { label, error, style, onFocus, onBlur, rightSlot, ...rest },
+  { label, error, style, onFocus, onBlur, rightSlot, kind: _kind = 'text', ...rest },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -20,12 +21,7 @@ export const Field = forwardRef<FieldInputRef, Props>(function Field(
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{label}</Text>
-      <View
-        style={[
-          styles.box,
-          focused && styles.boxFocused,
-          error ? styles.boxError : null,
-        ]}>
+      <View style={[styles.box, focused ? styles.boxFocused : null, error ? styles.boxError : null]}>
         <TextInput
           ref={ref}
           placeholderTextColor={colors.muted}
@@ -67,7 +63,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   boxFocused: {
-    borderColor: colors.primary,
+    borderColor: colors.accent,
     backgroundColor: colors.card,
   },
   boxError: { borderColor: colors.danger, backgroundColor: colors.card },

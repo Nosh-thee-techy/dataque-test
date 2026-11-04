@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useWideLayout } from '@/src/layout/useWideLayout';
 import { bodyStyle, colors } from '@/src/theme';
 
 function TabIcon({ glyph, label, focused }: { glyph: string; label: string; focused: boolean }) {
@@ -13,12 +14,15 @@ function TabIcon({ glyph, label, focused }: { glyph: string; label: string; focu
 }
 
 export default function TabsLayout() {
+  const wide = useWideLayout();
+
   return (
     <Tabs
+      tabBar={wide ? () => null : undefined}
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
           backgroundColor: colors.card,
@@ -50,5 +54,5 @@ const styles = StyleSheet.create({
   glyph: { fontSize: 20, opacity: 0.55 },
   glyphOn: { opacity: 1 },
   label: { ...bodyStyle, fontSize: 12, fontWeight: '700', color: colors.muted },
-  labelOn: { color: colors.primary },
+  labelOn: { color: colors.accent },
 });

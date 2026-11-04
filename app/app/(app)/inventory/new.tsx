@@ -7,6 +7,7 @@ import { createInventory } from '@/src/api/inventory';
 import { listProduceTypes } from '@/src/api/lookups';
 import { ApiError } from '@/src/api/errors';
 import { queryClient } from '@/src/auth/SessionProvider';
+import { EmptyState } from '@/src/components/EmptyState';
 import { ErrorBanner } from '@/src/components/ErrorBanner';
 import { Screen } from '@/src/components/Screen';
 import {
@@ -55,13 +56,34 @@ export default function NewInventoryScreen() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['inventory'] });
-      router.back();
+      router.replace('/');
     },
     onError: (err) => {
       if (err instanceof ApiError && err.details) setErrors(err.details);
       setFormError(err instanceof Error ? err.message : 'Could not save item');
     },
   });
+
+  if (me.isLoading) {
+    return (
+      <Screen>
+        <EmptyState title="Loading your plots…" />
+      </Screen>
+    );
+  }
+
+  if (!me.data?.plots.length) {
+    return (
+      <Screen>
+        <EmptyState
+          title="No plot on file"
+          body="Your account needs a plot before you can add harvest."
+          actionLabel="Back"
+          onAction={() => router.replace('/')}
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen scroll>

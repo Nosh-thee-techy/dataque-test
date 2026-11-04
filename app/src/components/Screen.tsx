@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useWideLayout } from '../layout/useWideLayout';
 import { colors, space } from '../theme';
 
 type Props = ViewProps & {
@@ -17,15 +18,17 @@ type Props = ViewProps & {
 };
 
 export function Screen({ scroll, children, style, ...rest }: Props) {
+  const wide = useWideLayout();
+  const contentStyle = [styles.content, wide && styles.contentWide, style];
   const inner = scroll ? (
     <ScrollView
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.content}
+      contentContainerStyle={contentStyle}
       automaticallyAdjustKeyboardInsets>
       {children}
     </ScrollView>
   ) : (
-    <View style={[styles.content, style]}>{children}</View>
+    <View style={contentStyle}>{children}</View>
   );
 
   return (
@@ -45,4 +48,11 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   content: { flexGrow: 1, padding: space.md, gap: space.md },
+  contentWide: {
+    paddingHorizontal: 32,
+    paddingVertical: 28,
+    maxWidth: 960,
+    width: '100%',
+    alignSelf: 'center',
+  },
 });

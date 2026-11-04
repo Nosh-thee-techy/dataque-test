@@ -281,12 +281,12 @@ Validation (`src/validation/`) runs before submit: Kenya phone `2547XXXXXXXX`, n
 | --- | --- |
 | `/login` | Welcome back, Show/Hide password, Use demo farmer |
 | `/register` | Cascading county / sub-county / ward |
-| `/` | Harvest list, filters, add-item FAB |
+| `/` | Harvest overview (desktop dashboard + phone list), filters, add lot |
 | `/inventory/new` | Create lot |
 | `/inventory/[id]` | Edit or view (sold = locked) |
 | `/profile` | Membership card, plots, log out |
 
-The web build is framed to phone width (`PhoneFrame`) so a desktop browser does not stretch the form across the screen.
+On a wide browser the app is a harvest dashboard (icon rail, overview cards, lots table). On a phone it stays a compact list with a bottom tab bar. Native `<select>` / `display: none` are avoided so React Native Web does not crash.
 
 ## RLS (second lock)
 
@@ -313,5 +313,3 @@ The API still enforces the same rules so a missing policy does not become a data
 - No officer or admin UI (brief is farmer-facing). Those roles work on the API and in RLS.
 - Profile has no plot editor in the app; `PATCH /farmers/me` exists on the API.
 - Harvest date is typed as `YYYY-MM-DD` text (no calendar widget).
-- Hosted web may still be an older bundle until `expo export` + `fly deploy` for `farmer-coop-web` is run again after UI changes.
-- Screen recording for submission still needs capturing (login → add item, ~60s).

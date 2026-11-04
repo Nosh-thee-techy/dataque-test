@@ -60,7 +60,7 @@ export default function InventoryItemScreen() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['inventory'] });
-      router.back();
+      router.replace('/');
     },
     onError: (err) => {
       if (err instanceof ApiError && err.details) setErrors(err.details);
@@ -72,7 +72,7 @@ export default function InventoryItemScreen() {
     mutationFn: () => deleteInventory(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['inventory'] });
-      router.back();
+      router.replace('/');
     },
     onError: (err) => {
       setFormError(err instanceof Error ? err.message : 'Could not remove item');
@@ -82,7 +82,7 @@ export default function InventoryItemScreen() {
   if (item.isLoading || !fields) {
     return (
       <Screen>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.accent} />
       </Screen>
     );
   }

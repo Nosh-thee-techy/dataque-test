@@ -26,17 +26,17 @@ export function PrimaryButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        variant === 'primary' && styles.primary,
-        variant === 'danger' && styles.danger,
-        variant === 'ghost' && styles.ghost,
-        pressed && !isDisabled && variant === 'primary' && styles.pressed,
-        pressed && !isDisabled && variant !== 'primary' && styles.pressedFade,
-        isDisabled && styles.disabled,
+        variant === 'primary' ? styles.primary : null,
+        variant === 'danger' ? styles.danger : null,
+        variant === 'ghost' ? styles.ghost : null,
+        pressed && !isDisabled && variant === 'primary' ? styles.pressed : null,
+        pressed && !isDisabled && variant !== 'primary' ? styles.pressedFade : null,
+        isDisabled ? styles.disabled : null,
       ]}>
       {loading ? (
-        <ActivityIndicator color={variant === 'ghost' ? colors.primary : colors.onPrimary} />
+        <ActivityIndicator color={variant === 'ghost' ? colors.text : colors.onPrimary} />
       ) : (
-        <Text style={[styles.text, variant === 'ghost' && styles.ghostText]}>{label}</Text>
+        <Text style={[styles.text, variant === 'ghost' ? styles.ghostText : null]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -45,17 +45,17 @@ export function PrimaryButton({
 const styles = StyleSheet.create({
   base: {
     minHeight: tapSize,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
   },
   primary: { backgroundColor: colors.primary },
   danger: { backgroundColor: colors.danger },
-  ghost: { backgroundColor: 'transparent', borderWidth: 2, borderColor: colors.primary },
+  ghost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
   pressed: { backgroundColor: colors.primaryPressed },
   pressedFade: { opacity: 0.85 },
   disabled: { opacity: 0.55 },
   text: { ...bodyStyle, color: colors.onPrimary, fontSize: font.body, fontWeight: '700' },
-  ghostText: { color: colors.primary },
+  ghostText: { color: colors.text },
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { bodyStyle, colors, font, headingStyle, radius, tapSize } from '../theme';
+import { bodyStyle, colors, font, radius, tapSize } from '../theme';
 
 type Option = { id: string; name: string };
 
@@ -32,40 +32,30 @@ export function SelectField({
       <Text style={styles.label}>{label}</Text>
       <Pressable
         disabled={disabled}
-        onPress={() => setOpen(true)}
-        style={[styles.input, error ? styles.inputError : null, disabled && styles.disabled]}>
+        onPress={() => setOpen((current) => !current)}
+        style={[styles.input, error ? styles.inputError : null, disabled ? styles.disabled : null]}>
         <Text style={selected ? styles.value : styles.placeholder}>
           {selected?.name ?? placeholder}
         </Text>
-        <Text style={styles.chevron}>▾</Text>
+        <Text style={styles.chevron}>{open ? '▴' : '▾'}</Text>
       </Pressable>
       {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <View style={styles.sheet}>
-            <View style={styles.handle} />
-            <Text style={styles.sheetTitle}>{label}</Text>
-            <FlatList
-              data={options}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => {
-                const active = item.id === value;
-                return (
-                  <Pressable
-                    style={[styles.option, active && styles.optionOn]}
-                    onPress={() => {
-                      onChange(item.id);
-                      setOpen(false);
-                    }}>
-                    <Text style={[styles.optionText, active && styles.optionTextOn]}>{item.name}</Text>
-                  </Pressable>
-                );
-              }}
-            />
-          </View>
-        </Pressable>
-      </Modal>
+      {open && !disabled
+        ? options.map((option) => {
+            const active = option.id === value;
+            return (
+              <Pressable
+                key={option.id || 'empty'}
+                style={[styles.option, active ? styles.optionOn : null]}
+                onPress={() => {
+                  onChange(option.id);
+                  setOpen(false);
+                }}>
+                <Text style={[styles.optionText, active ? styles.optionTextOn : null]}>{option.name}</Text>
+              </Pressable>
+            );
+          })
+        : null}
     </View>
   );
 }
@@ -96,30 +86,16 @@ const styles = StyleSheet.create({
   placeholder: { ...bodyStyle, fontSize: font.bodyLg, color: colors.muted, flex: 1 },
   chevron: { color: colors.muted, fontSize: 16 },
   error: { ...bodyStyle, color: colors.danger, fontSize: font.small },
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(24, 34, 22, 0.6)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
+  option: {
+    minHeight: tapSize,
+    justifyContent: 'center',
+    borderRadius: radius.sm,
+    paddingHorizontal: 14,
     backgroundColor: colors.card,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    maxHeight: '70%',
-    padding: 16,
-    paddingBottom: 28,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  handle: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.border,
-    marginBottom: 12,
-  },
-  sheetTitle: { ...headingStyle, fontSize: 18, marginBottom: 8 },
-  option: { minHeight: tapSize, justifyContent: 'center', borderRadius: radius.sm, paddingHorizontal: 8 },
-  optionOn: { backgroundColor: colors.primarySoft },
+  optionOn: { backgroundColor: colors.mint, borderColor: colors.mint },
   optionText: { ...bodyStyle, fontSize: font.bodyLg },
-  optionTextOn: { color: colors.primary, fontWeight: '700' },
+  optionTextOn: { color: colors.accent, fontWeight: '700' },
 });

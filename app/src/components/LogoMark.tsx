@@ -16,12 +16,18 @@ export function LogoMark({ size = 44, light }: Props) {
           width: size,
           height: size,
           borderRadius: radius,
-          backgroundColor: light ? 'rgba(255,255,255,0.14)' : colors.primary,
-          borderWidth: light ? 1 : 0,
-          borderColor: 'rgba(255,255,255,0.35)',
+          backgroundColor: light ? '#F4F1E8' : colors.primary,
         },
       ]}>
-      <Text style={[styles.letter, { fontSize: Math.round(size * 0.46), lineHeight: Math.round(size * 0.52) }]}>
+      <Text
+        style={[
+          styles.letter,
+          {
+            fontSize: Math.round(size * 0.46),
+            lineHeight: Math.round(size * 0.52),
+            color: light ? colors.primary : colors.onPrimary,
+          },
+        ]}>
         S
       </Text>
     </View>
@@ -36,7 +42,6 @@ const styles = StyleSheet.create({
   letter: {
     ...headingStyle,
     fontFamily: font.headingFamily,
-    color: colors.onPrimary,
     fontWeight: '700',
   },
 });

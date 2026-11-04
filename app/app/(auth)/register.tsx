@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   section: {
     ...headingStyle,
     fontSize: 15,
-    color: colors.primary,
+    color: colors.accent,
     marginTop: 8,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
